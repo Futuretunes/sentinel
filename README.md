@@ -6,8 +6,10 @@ One small device per room that reports presence, light level and climate, and
 gives local feedback through a status LED and a buzzer. Designed to be flashed
 once and then left in a wall for years.
 
-> **Status: foundation.** The repository layout, conventions and design
-> decisions are in place. No firmware exists yet. See [Roadmap](#roadmap).
+> **Status: baseline firmware.** A complete node builds for the ESP32-C3
+> SuperMini with all seven peripherals: presence, illuminance, climate, status
+> LED, buzzer and button. Validated and compiled; not yet verified on hardware.
+> See [Roadmap](#roadmap).
 
 ---
 
@@ -41,7 +43,7 @@ once and then left in a wall for years.
 | Climate | BME280 | I²C — temperature, humidity, pressure |
 | Status | WS2812 | single addressable LED |
 | Audio | passive piezo buzzer | driven by LEDC + RTTTL |
-| Input | push button | short / long / double press |
+| Input | push button | reported to HA; beeps locally when offline |
 
 Development board: **ESP32-C3 SuperMini**.
 Production target: **custom PCB with ESP32-C6-WROOM**.
@@ -79,7 +81,7 @@ pip install esphome
 ```
 
 ```bash
-cp secrets.yaml.example secrets.yaml
+cp firmware/nodes/secrets.yaml.example firmware/nodes/secrets.yaml
 ```
 
 Fill in your Wi-Fi credentials and API key, then flash the dev node:
@@ -126,11 +128,14 @@ releases, tags are not. See [docs/releasing.md](docs/releasing.md).
 
 Ordered by intent, not by date.
 
-1. Core node: Wi-Fi, API, OTA, diagnostics, status LED.
-2. Sensors: BH1750, BME280.
-3. Presence: LD2410C with a single high-level occupancy entity.
-4. Local feedback: buzzer and button.
-5. Custom PCB, ESP32-C6, `hardware/rev-a`.
+1. ~~Core node: Wi-Fi, API, OTA, diagnostics, status LED.~~
+2. ~~Sensors: BH1750, BME280.~~
+3. ~~Presence: LD2410C with a single high-level occupancy entity.~~
+4. ~~Local feedback: buzzer and button.~~
+5. **Hardware bring-up** — run the Tier 3 checklist in
+   [docs/testing.md](docs/testing.md) on a real board, and measure the BME280
+   self-heating offset.
+6. Custom PCB, ESP32-C6, `hardware/rev-a`.
 
 ## License
 

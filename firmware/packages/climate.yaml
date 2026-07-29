@@ -1,0 +1,31 @@
+# Responsibility: the BME280's three measurements of the room's air.
+#
+# One package rather than three, because no node can carry temperature without
+# also carrying humidity and pressure — they come off the same chip.
+
+substitutions:
+  # 0x76 on most breakout boards; 0x77 when SDO is pulled high.
+  bme280_address: "0x76"
+  # Self-heating correction, in °C. Zero on breadboard wiring, where the sensor
+  # sits away from the regulator. This must be measured per board revision and
+  # recorded in hardware/<rev>/notes.md — see docs/parts-and-pins.md.
+  bme280_temperature_offset: "0.0"
+
+sensor:
+  - platform: bme280_i2c
+    i2c_id: i2c_bus
+    address: ${bme280_address}
+    # A room's air changes over minutes. Publishing faster only fills the Home
+    # Assistant recorder database.
+    update_interval: 60s
+    temperature:
+      name: Temperature
+      id: temperature
+      filters:
+        - offset: ${bme280_temperature_offset}
+    humidity:
+      name: Humidity
+      id: humidity
+    pressure:
+      name: Pressure
+      id: pressure

@@ -1,0 +1,26 @@
+# Responsibility: entities that report the node's own health rather than the
+# room's state.
+#
+# All diagnostic, so they stay off dashboards. Their entity IDs are not part of
+# the versioned API — see docs/releasing.md.
+
+sensor:
+  - platform: uptime
+    name: Uptime
+    entity_category: diagnostic
+    update_interval: 60s
+
+  - platform: wifi_signal
+    name: Wi-Fi Signal
+    entity_category: diagnostic
+    update_interval: 60s
+
+text_sensor:
+  - platform: version
+    name: ESPHome Version
+    entity_category: diagnostic
+
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
+      entity_category: diagnostic

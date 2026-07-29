@@ -44,6 +44,11 @@ the versioned public API** ([releasing.md](releasing.md)).
 | Humidity | sensor | `humidity` |
 | Pressure | sensor | `pressure` |
 | Status LED | light | — |
+| Button | binary_sensor | — |
+
+Tuning controls (`Presence Timeout`, `Buzzer Enabled`, radar distance limits)
+carry `entity_category: config` rather than sitting in this tier. They are
+user-facing but nobody automates on them, so they are not versioned promises.
 
 > This table is the **intended shape** of the consumer surface, not an
 > inventory. The authoritative list is the output of `esphome config`, and

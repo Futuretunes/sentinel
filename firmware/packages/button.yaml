@@ -1,0 +1,25 @@
+# Responsibility: the push button.
+#
+# The button reports presses to Home Assistant and does exactly one thing
+# locally: it beeps. That beep is the offline acknowledgement — it confirms the
+# node is alive and running when the network is not. Deciding what a press
+# should *mean* is Home Assistant's job.
+
+binary_sensor:
+  - platform: gpio
+    id: btn_action
+    name: Button
+    pin:
+      number: ${button_pin}
+      mode:
+        input: true
+        pullup: true
+      # Button shorts the pin to ground, so pressed reads low.
+      inverted: true
+    filters:
+      - delayed_on: 20ms
+    on_click:
+      min_length: 20ms
+      max_length: 1s
+      then:
+        - script.execute: buzzer_beep

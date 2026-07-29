@@ -1,0 +1,38 @@
+# Responsibility: everything a node needs to be reachable on the network and
+# updatable. Nothing else — if a node would still be reachable and updatable
+# without it, it does not belong here.
+
+substitutions:
+  sentinel_version: 0.1.0-dev
+
+esphome:
+  name: ${node_name}
+  friendly_name: ${node_friendly_name}
+  # Surfaces the firmware version on the Home Assistant device page, which is
+  # cheaper than a version entity and cannot go stale.
+  project:
+    name: sentinel.room-node
+    version: ${sentinel_version}
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Fallback hotspot, so a node with wrong credentials is recoverable without
+  # a ladder and a USB cable.
+  ap:
+    ssid: ${node_name}
+    password: !secret ap_password
+
+captive_portal:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+logger:
+  level: INFO
+  hardware_uart: ${logger_hardware_uart}

@@ -1,0 +1,43 @@
+# ESP32-C3 SuperMini — development board.
+#
+# Pin table only. No buses, no sensors, no entities.
+# See docs/architecture.md for why, and docs/parts-and-pins.md for the traps.
+#
+# Pins avoided on this chip:
+#   GPIO2, GPIO8, GPIO9   strapping pins (GPIO9 is BOOT, and the board's button)
+#   GPIO18, GPIO19        USB — using them costs the serial console
+#   GPIO20, GPIO21        UART0 default; left free as a fallback console
+#
+# Header positions below are for the common SuperMini silkscreen. Verify against
+# your own board before wiring — clone layouts vary.
+
+esphome:
+  min_version: 2024.6.0
+
+esp32:
+  board: esp32-c3-devkitm-1
+  variant: esp32c3
+  framework:
+    type: esp-idf
+
+substitutions:
+  # The SuperMini's USB-C is wired to the C3's native USB peripheral, so log
+  # output must go there rather than to UART0.
+  logger_hardware_uart: USB_SERIAL_JTAG
+
+  # I²C — kept adjacent on the header so a swapped pair is visible.
+  i2c_sda_pin: GPIO5           # header: right side, 1st from 3V3
+  i2c_scl_pin: GPIO6           # header: right side, 2nd from 3V3
+
+  # LD2410C radar, UART. Named from the ESP's point of view: these cross.
+  #   radar_tx_pin -> LD2410C RX
+  #   radar_rx_pin <- LD2410C TX
+  radar_tx_pin: GPIO4          # header: left side, 4th from GND
+  radar_rx_pin: GPIO3          # header: left side, 5th from GND
+  # LD2410C OUT: a digital presence edge, no UART parsing needed. Wired and
+  # documented, but no package consumes it yet — presence uses UART.
+  radar_out_pin: GPIO10
+
+  led_status_pin: GPIO7        # WS2812 data
+  buzzer_pin: GPIO1            # passive piezo, via LEDC
+  button_pin: GPIO0            # push button to GND, internal pull-up

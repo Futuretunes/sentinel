@@ -57,6 +57,12 @@ Nothing else. No buses, no sensors, no entities, no automations. Reviewing a
 board file is therefore a single question — *is every pin number right?* — which
 is the only question a reviewer of a board file can usefully answer.
 
+> **Tripwire.** One non-pin entry has already earned its way in
+> (`logger_hardware_uart`, below). A second and third would mean board files have
+> become "board configuration" rather than a pin table, and the review question
+> above stops being answerable. If that happens, say so in an ADR rather than
+> letting the framing quietly become false.
+
 **A GPIO number appears in exactly one place in this repository: a board file.**
 That single rule is the entire hardware abstraction layer.
 
@@ -130,8 +136,8 @@ version all pass; a filtered temperature does not.
 
 ### `firmware/nodes/` — where instances live
 
-A node file is thin, and staying thin is the point. It sets substitutions
-(name, room, board) and lists packages. Roughly thirty lines. Reading one
+A node file is thin, and staying thin is the point. It sets its name, overrides
+any package defaults it needs, and lists packages. Roughly thirty lines. Reading one
 should tell you everything about that physical device without opening anything
 else.
 
@@ -147,8 +153,6 @@ names; packages **consume** them. Changing a name here is a breaking change.
 
 | Substitution | Meaning |
 | --- | --- |
-| `board_id` | value for ESPHome's `esp32: board:` |
-| `board_variant` | ESP32 variant (`esp32c3`, `esp32c6`) |
 | `i2c_sda_pin`, `i2c_scl_pin` | I²C bus |
 | `radar_tx_pin` | **ESP transmit** → radar RX |
 | `radar_rx_pin` | **ESP receive** ← radar TX |
@@ -156,6 +160,15 @@ names; packages **consume** them. Changing a name here is a breaking change.
 | `led_status_pin` | WS2812 data |
 | `buzzer_pin` | piezo drive |
 | `button_pin` | push button |
+| `logger_hardware_uart` | where log output goes — `USB_SERIAL_JTAG` on a board with native USB, `UART0` behind a bridge chip |
+
+`board:` and `variant:` are written literally in the board file's `esp32:`
+block, not passed as substitutions. They are consumed only by the file that
+declares them, so indirection would buy nothing.
+
+`logger_hardware_uart` is the one non-pin entry, and it earns its place: whether
+log output reaches USB depends on how the board wires it. Get it wrong and
+`esphome logs` is silent on a node that is working perfectly.
 
 TX and RX are named **from the ESP's point of view**, always. This is the most
 common wiring mistake in the entire project and the naming exists to prevent
@@ -172,7 +185,12 @@ that describes hardware it does not have.
 | --- | --- |
 | `node_name` | hostname, kebab-case, e.g. `sentinel-living-room` |
 | `node_friendly_name` | Home Assistant device name, e.g. `Sentinel Living Room` |
-| `room` | human room name used in entity naming |
+
+A `room` substitution was specified here before the firmware existed and turned
+out to be dead: `node_friendly_name` already carries the room, and entity names
+are forbidden from repeating it
+([home-assistant.md](home-assistant.md#the-naming-contract)). Nothing could ever
+have consumed it. Removed.
 
 ### Reserved IDs
 
@@ -180,11 +198,22 @@ that describes hardware it does not have.
 | --- | --- | --- |
 | `i2c_bus` | `buses` | `illuminance`, `climate` |
 | `uart_radar` | `buses` | `presence` |
-| `led_status` | `status_led` | `presence`, `diagnostics` |
-| `buzzer_out` | `buzzer` | `button` |
+| `buzzer_beep` | `buzzer` | `button` |
 
 Do not invent an ID that a second package needs to know about without adding
 it to this table.
+
+`buzzer_beep` is a `script`, not a component. That is deliberate: it checks the
+*Buzzer Enabled* switch before playing, so a caller cannot accidentally bypass
+the user's decision to silence the room. Exporting the `rtttl` player or the
+LEDC output instead would have made every caller responsible for remembering the
+check.
+
+Two IDs specified before implementation turned out not to be needed across
+package boundaries: `buzzer_out` (the LEDC output, now internal to `buzzer`) and
+`led_status` (used only inside `status_led`, because the connection indication
+is driven by that package's own status sensor rather than by `core`). Both
+remain package-local, which is the outcome the rule was trying to encourage.
 
 ## Why buses are a package, not part of a board file
 

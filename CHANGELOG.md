@@ -8,6 +8,39 @@ what a user must change in Home Assistant before flashing.
 
 ## [Unreleased]
 
+### Added — baseline firmware
+
+- First working firmware for the ESP32-C3 SuperMini, covering all seven baseline
+  peripherals: LD2410C presence, BH1750 illuminance, BME280 climate, WS2812
+  status LED, passive piezo buzzer and push button.
+- `firmware/boards/esp32c3_supermini.yaml`, nine packages, and two node files.
+- Verified with ESPHome 2026.7.3: both nodes pass `esphome config`, and
+  `sentinel-dev` compiles — 34.4% RAM, 55.5% flash.
+- **Not yet run on hardware.** The Tier 3 checklist in `docs/testing.md` is
+  outstanding, including the BME280 self-heating offset, which is currently 0.0.
+- Zero lambdas and zero external components, as
+  [ADR 0001](docs/adr/0001-yaml-only-no-external-components.md) requires.
+- [ADR 0008](docs/adr/0008-peripherals-own-their-own-configuration.md)
+  (**Proposed**): a peripheral's own configuration entities are preferred over
+  reimplementing its behaviour in firmware. Raised by implementation, not design.
+
+### Changed — corrections found by implementing
+
+- `secrets.yaml` now lives at `firmware/nodes/`. ESPHome resolves `!secret`
+  relative to the file using the tag and to the directory of the config being
+  run, never the repository root, so a root-level secrets file is invisible to
+  packages in a subdirectory.
+- Contract table: dropped `room`, which nothing could ever have consumed
+  because entity names are forbidden from repeating the room. Added
+  `logger_hardware_uart`, without which `esphome logs` is silent on a
+  native-USB board.
+- Reserved IDs: `buzzer_out` and `led_status` turned out not to be needed across
+  package boundaries and are now package-local. Added the `buzzer_beep` script,
+  which gates on the *Buzzer Enabled* switch so no caller can bypass it.
+- `Button` added to the consumer entity tier, making it a versioned promise.
+- Contributor checklist now says to *verify* `device_class` and `state_class` in
+  the merged config rather than to set them, since ESPHome platforms supply them.
+
 ### Added
 
 - Project foundation: repository layout, documentation and decision records.

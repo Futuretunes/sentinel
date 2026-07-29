@@ -1,0 +1,39 @@
+# Responsibility: making a sound.
+#
+# A passive piezo needs a driven waveform, not a level, which is why this is an
+# LEDC output rather than a switch. An active buzzer would need a different
+# package — see docs/parts-and-pins.md.
+
+substitutions:
+  buzzer_gain: "50%"
+
+output:
+  - platform: ledc
+    id: buzzer_out
+    pin: ${buzzer_pin}
+
+rtttl:
+  id: buzzer_player
+  output: buzzer_out
+  gain: ${buzzer_gain}
+
+switch:
+  # Whether the node is allowed to make noise at all. Restored across reboots,
+  # so a power cut does not un-silence a bedroom at 03:00.
+  - platform: template
+    id: buzzer_enabled
+    name: Buzzer Enabled
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+script:
+  # The only way other packages should make a sound: it honours the switch
+  # above, so no caller has to remember to check it.
+  - id: buzzer_beep
+    then:
+      - if:
+          condition:
+            switch.is_on: buzzer_enabled
+          then:
+            - rtttl.play: "beep:d=4,o=5,b=160:16e6"

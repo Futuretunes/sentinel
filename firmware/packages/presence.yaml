@@ -1,0 +1,47 @@
+# Responsibility: whether the room is occupied.
+#
+# The LD2410C reports presence over UART, and holds it for a configurable delay
+# of its own. That delay is exposed as a Home Assistant control rather than
+# implemented as a filter here, because the radar already does the work and a
+# device in a wall must be tunable without a reflash.
+
+ld2410:
+  id: radar
+  uart_id: uart_radar
+
+binary_sensor:
+  - platform: ld2410
+    ld2410_id: radar
+    has_target:
+      name: Occupancy
+      id: occupancy
+      device_class: occupancy
+
+number:
+  - platform: ld2410
+    ld2410_id: radar
+    timeout:
+      name: Presence Timeout
+      entity_category: config
+    max_move_distance_gate:
+      name: Presence Max Moving Distance
+      entity_category: config
+    max_still_distance_gate:
+      name: Presence Max Still Distance
+      entity_category: config
+
+# Diagnostic only. These are for aiming the radar during installation, not for
+# automating against — the gate-energy values the module also exposes are
+# deliberately left out, as eighteen more entities per room is noise.
+sensor:
+  - platform: ld2410
+    ld2410_id: radar
+    moving_distance:
+      name: Radar Moving Distance
+      entity_category: diagnostic
+    still_distance:
+      name: Radar Still Distance
+      entity_category: diagnostic
+    detection_distance:
+      name: Radar Detection Distance
+      entity_category: diagnostic

@@ -1,0 +1,56 @@
+# Responsibility: the status LED, and what its colours mean.
+#
+# The connection indication must work when Home Assistant is unreachable, which
+# is exactly the case where a person is standing in front of the device
+# wondering what is wrong. It therefore lives in firmware rather than in an
+# automation.
+
+substitutions:
+  # Brightness used by the firmware's own indications. The light entity gives
+  # Home Assistant full manual control independently of this.
+  led_status_indication_brightness: "30%"
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: led_status
+    name: Status LED
+    pin: ${led_status_pin}
+    num_leds: 1
+    chipset: WS2812
+    rgb_order: GRB
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+
+binary_sensor:
+  # Internal: Home Assistant already knows whether the device is connected, so
+  # exposing this would duplicate what the API connection reports. It exists
+  # only to drive the LED.
+  #
+  # At boot this starts off, so the node shows red until Home Assistant picks it
+  # up — which is the boot indication, for free.
+  - platform: status
+    id: api_connected
+    internal: true
+    on_release:
+      - light.turn_on:
+          id: led_status
+          brightness: ${led_status_indication_brightness}
+          red: 100%
+          green: 0%
+          blue: 0%
+    on_press:
+      - light.turn_off: led_status
+
+button:
+  - platform: template
+    name: Identify
+    entity_category: diagnostic
+    on_press:
+      - light.turn_on:
+          id: led_status
+          brightness: 100%
+          red: 0%
+          green: 0%
+          blue: 100%
+      - delay: 3s
+      - light.turn_off: led_status

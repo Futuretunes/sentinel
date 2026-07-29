@@ -1,0 +1,25 @@
+# Responsibility: the shared buses, built from the board's pin substitutions.
+#
+# Declared once here rather than per board file, so bus settings cannot drift
+# between boards. See ADR 0007.
+
+i2c:
+  - id: i2c_bus
+    sda: ${i2c_sda_pin}
+    scl: ${i2c_scl_pin}
+    # 100 kHz rather than 400 kHz: both devices support the faster rate, but
+    # development wiring is long, unshielded and on a breadboard. Revisit on the
+    # PCB, where the trace lengths are known.
+    frequency: 100kHz
+    # Logs an address scan at boot. A missing device is then a wiring question,
+    # not a configuration question.
+    scan: true
+
+uart:
+  - id: uart_radar
+    tx_pin: ${radar_tx_pin}
+    rx_pin: ${radar_rx_pin}
+    # LD2410C factory default. Changing it on the module without changing it
+    # here leaves the radar silent rather than broken, which is confusing —
+    # see docs/parts-and-pins.md.
+    baud_rate: 256000

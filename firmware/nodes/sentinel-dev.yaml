@@ -1,0 +1,24 @@
+# Development node. Filename equals node_name, which is the hostname.
+#
+# This is also the primary CI fixture: it includes every package, so validating
+# it validates the whole package layer.
+
+substitutions:
+  node_name: sentinel-dev
+  node_friendly_name: Sentinel Dev
+
+packages:
+  board: !include ../boards/esp32c3_supermini.yaml
+
+  # Baseline — every node has these.
+  core: !include ../packages/core.yaml
+  buses: !include ../packages/buses.yaml
+
+  # Populated hardware.
+  climate: !include ../packages/climate.yaml
+  illuminance: !include ../packages/illuminance.yaml
+  presence: !include ../packages/presence.yaml
+  status_led: !include ../packages/status_led.yaml
+  buzzer: !include ../packages/buzzer.yaml
+  button: !include ../packages/button.yaml
+  diagnostics: !include ../packages/diagnostics.yaml

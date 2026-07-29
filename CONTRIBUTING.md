@@ -17,9 +17,11 @@ read those yet".
 - [ ] **No GPIO numbers outside `firmware/boards/`**
 - [ ] A new pin is added to the board files whose hardware actually has it, and
       to the contract table in [docs/architecture.md](docs/architecture.md)
-- [ ] New entities have `device_class`, `state_class` and a unit, and the
-      consumer/diagnostic/internal choice is deliberate
-      ([docs/home-assistant.md](docs/home-assistant.md))
+- [ ] New entities *have* `device_class`, `state_class` and a unit — check the
+      merged `esphome config` output rather than the source, since most ESPHome
+      platforms supply them and restating them is noise
+- [ ] The consumer / config / diagnostic / internal tier of each new entity is
+      deliberate ([docs/home-assistant.md](docs/home-assistant.md))
 - [ ] Docs updated in the same PR
 - [ ] Comments explain *why*; magic numbers carry a unit and a source
 - [ ] The change does not violate a numbered
@@ -71,9 +73,10 @@ version. That is usually enough to find it.
 Each has a hard cap, because "one more file won't hurt" is how a tidy repository
 stops being one.
 
-**`firmware/nodes/` holds exactly two files** — `sentinel-dev.yaml` and one
-reference room node. A PR adding your own rooms will be declined; your house is
-not a fixture this project can test or maintain. Keep node files in your own
+**`firmware/nodes/` holds exactly two node files** — `sentinel-dev.yaml` and
+`sentinel-living-room.yaml` (plus the gitignored `secrets.yaml` and its
+example, which ESPHome requires to live there). A PR adding your own rooms will
+be declined; your house is not a fixture this project can test or maintain. Keep node files in your own
 Home Assistant configuration and consume Sentinel as a remote package.
 
 **`docs/` has a fixed table of contents** in the [README](README.md). A new

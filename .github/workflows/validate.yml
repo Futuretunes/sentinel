@@ -29,7 +29,7 @@ jobs:
       - name: Provide throwaway secrets
         run: |
           sed "s|^api_encryption_key:.*|api_encryption_key: \"$(openssl rand -base64 32)\"|" \
-            secrets.yaml.example > secrets.yaml
+            firmware/nodes/secrets.yaml.example > firmware/nodes/secrets.yaml
       - name: Validate every node
         run: |
           shopt -s nullglob
@@ -78,6 +78,6 @@ jobs:
       - if: steps.exists.outputs.found == 'true'
         run: |
           sed "s|^api_encryption_key:.*|api_encryption_key: \"$(openssl rand -base64 32)\"|" \
-            secrets.yaml.example > secrets.yaml
+            firmware/nodes/secrets.yaml.example > firmware/nodes/secrets.yaml
       - if: steps.exists.outputs.found == 'true'
         run: esphome compile "${{ matrix.node }}"

@@ -14,11 +14,15 @@ and a system-wide install will eventually collide with something else.
 Copy the secrets template and fill it in:
 
 ```bash
-cp secrets.yaml.example secrets.yaml
+cp firmware/nodes/secrets.yaml.example firmware/nodes/secrets.yaml
 ```
 
-`secrets.yaml` is gitignored. Generate the API encryption key with
-`openssl rand -base64 32`, or let ESPHome's dashboard generate one.
+`secrets.yaml` is gitignored. It lives beside the node files because ESPHome
+resolves `!secret` relative to the file using the tag and to the directory of
+the config being run — never the repository root.
+
+Generate the API encryption key with `openssl rand -base64 32`, or let ESPHome's
+dashboard generate one.
 
 ## The loop
 

@@ -1,0 +1,33 @@
+# Reference room node. Shows the intended shape of a real installation:
+# substitutions, a board, a package list, and nothing else.
+#
+# It currently uses the C3 development board because that is the only board that
+# exists. When the PCB ships, moving this node to it is a one-line change to the
+# `board:` include below — no package is touched. That is the board-independence
+# claim in docs/architecture.md, and this file is where it gets tested.
+
+substitutions:
+  node_name: sentinel-living-room
+  node_friendly_name: Sentinel Living Room
+
+  # Per-installation tuning. Defaults live in the packages; overriding them here
+  # is preferred over !extend, and substitutions in a node win over a package's.
+  bme280_temperature_offset: "-0.8"   # measured against a reference thermometer
+  buzzer_gain: "35%"                  # quieter: the room has a sofa in it
+
+packages:
+  board: !include ../boards/esp32c3_supermini.yaml
+
+  # Baseline — every node has these.
+  core: !include ../packages/core.yaml
+  buses: !include ../packages/buses.yaml
+
+  # Populated hardware. A node without a buzzer simply omits that line; the
+  # package list is a menu, not a template.
+  climate: !include ../packages/climate.yaml
+  illuminance: !include ../packages/illuminance.yaml
+  presence: !include ../packages/presence.yaml
+  status_led: !include ../packages/status_led.yaml
+  buzzer: !include ../packages/buzzer.yaml
+  button: !include ../packages/button.yaml
+  diagnostics: !include ../packages/diagnostics.yaml
