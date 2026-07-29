@@ -1,0 +1,17 @@
+# Secrets — never commit. Use secrets.yaml.example as the template.
+secrets.yaml
+
+# ESPHome build output and caches
+.esphome/
+*.bin
+*.elf
+
+# Python
+.venv/
+venv/
+__pycache__/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,26 @@
+---
+# Mechanical formatting only. Design rules live in docs/conventions.md.
+extends: default
+
+rules:
+  # Lambdas and long ESPHome values should not be wrapped to please a linter.
+  line-length: disable
+
+  # ESPHome idiomatically uses on/off as booleans.
+  truthy: disable
+
+  # ESPHome's own style: two-space indent, list items indented under their key.
+  indentation:
+    spaces: 2
+    indent-sequences: true
+
+  # Comment formatting is not worth a failing build.
+  comments:
+    min-spaces-from-content: 1
+
+  # ESPHome configs conventionally omit the leading '---'.
+  document-start: disable
+
+ignore: |
+  .esphome/
+  .venv/

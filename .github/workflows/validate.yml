@@ -1,0 +1,78 @@
+name: validate
+
+# Tiers 1 and 2 from docs/testing.md. Tier 3 is a human release gate and is
+# deliberately not automated.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install yamllint
+      - run: yamllint .
+
+  # Tier 1: validate every node. Fast, and catches most real mistakes.
+  config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install esphome
+      - name: Provide placeholder secrets
+        run: cp secrets.yaml.example secrets.yaml
+      - name: Validate every node
+        run: |
+          shopt -s nullglob
+          nodes=(nodes/*.yaml)
+          if [ ${#nodes[@]} -eq 0 ]; then
+            echo "No node files yet — nothing to validate."
+            exit 0
+          fi
+          for node in "${nodes[@]}"; do
+            echo "::group::$node"
+            esphome config "$node" > /dev/null
+            echo "::endgroup::"
+          done
+
+  # Tier 2: compile one node per board. Slow, so not once per node.
+  compile:
+    runs-on: ubuntu-latest
+    needs: config
+    strategy:
+      fail-fast: false
+      matrix:
+        # Add a node here when a board is added. One entry per board, not per node.
+        node: [nodes/sentinel-dev.yaml]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Skip if the node does not exist yet
+        id: exists
+        run: |
+          if [ -f "${{ matrix.node }}" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "${{ matrix.node }} does not exist yet — skipping."
+          fi
+      - if: steps.exists.outputs.found == 'true'
+        uses: actions/cache@v4
+        with:
+          path: .esphome
+          key: esphome-${{ matrix.node }}-${{ hashFiles('**/*.yaml') }}
+          restore-keys: esphome-${{ matrix.node }}-
+      - if: steps.exists.outputs.found == 'true'
+        run: pip install esphome
+      - if: steps.exists.outputs.found == 'true'
+        run: cp secrets.yaml.example secrets.yaml
+      - if: steps.exists.outputs.found == 'true'
+        run: esphome compile "${{ matrix.node }}"
