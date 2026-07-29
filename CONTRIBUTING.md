@@ -81,7 +81,7 @@ Home Assistant configuration and consume Sentinel as a remote package.
 
 **`docs/` has a fixed table of contents** in the [README](README.md). A new
 document requires saying which existing document could not hold the content.
-Nine maintained documents beat twenty that nobody trusts.
+Ten maintained documents beat twenty that nobody trusts.
 
 **`firmware/packages/` grows only by whole responsibilities.** A package must
 pass both tests in

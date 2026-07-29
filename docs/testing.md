@@ -57,7 +57,10 @@ Flash a real node on real hardware and confirm:
 - [ ] Occupancy goes true on entering and false after the configured timeout
 - [ ] Status LED reflects state; confirm the API-disconnect behaviour by
       stopping Home Assistant, not by reading the code
-- [ ] Button responds to short, long and double press
+- [ ] Button click is reported to Home Assistant and triggers a local beep.
+      Long-press and double-click are not implemented in v0.1 — see
+      [docs/roadmap.md](roadmap.md#v02--operational-hardening) — do not fail
+      the checklist over their absence
 - [ ] Buzzer sounds, and the buzzer-enabled switch actually silences it
 - [ ] Tuning controls persist across a power cycle
 - [ ] OTA update succeeds from the previous release

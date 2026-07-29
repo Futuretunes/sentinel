@@ -6,10 +6,11 @@ One small device per room that reports presence, light level and climate, and
 gives local feedback through a status LED and a buzzer. Designed to be flashed
 once and then left in a wall for years.
 
-> **Status: baseline firmware.** A complete node builds for the ESP32-C3
-> SuperMini with all seven peripherals: presence, illuminance, climate, status
-> LED, buzzer and button. Validated and compiled; not yet verified on hardware.
-> See [Roadmap](#roadmap).
+> **Status: v0.1 in progress.** A complete node builds for the ESP32-C3
+> SuperMini with every baseline peripheral: presence, illuminance, climate,
+> status LED, buzzer and button. Validated and compiled; not yet verified on
+> hardware. See [docs/roadmap.md](docs/roadmap.md) for the exact definition of
+> done and what ships after it.
 
 ---
 
@@ -97,12 +98,13 @@ Full setup, including the edit-validate-flash loop, is in
 
 ## Documentation
 
-Nine documents, deliberately. A new one has to justify why no existing document
+Ten documents, deliberately. A new one has to justify why no existing document
 could hold the content.
 
 | Document | Read it when |
 | --- | --- |
 | [principles.md](docs/principles.md) | **Start here.** Three minutes, and it decides most arguments |
+| [roadmap.md](docs/roadmap.md) | Asking what v0.1 actually includes, or what ships next |
 | [architecture.md](docs/architecture.md) | You want to understand how the pieces fit |
 | [parts-and-pins.md](docs/parts-and-pins.md) | Wiring a board, adding a sensor, checking a pin |
 | [conventions.md](docs/conventions.md) | Writing or reviewing a change |
@@ -126,16 +128,16 @@ releases, tags are not. See [docs/releasing.md](docs/releasing.md).
 
 ## Roadmap
 
-Ordered by intent, not by date.
+| | Theme |
+| --- | --- |
+| **v0.1** — in progress | One room, fully sensed |
+| v0.2 | Operational hardening |
+| v0.3 | Second board family (ESP32-C6) |
+| v0.5 | Production hardware (custom PCB) |
+| v1.0 | Ready to recommend |
 
-1. ~~Core node: Wi-Fi, API, OTA, diagnostics, status LED.~~
-2. ~~Sensors: BH1750, BME280.~~
-3. ~~Presence: LD2410C with a single high-level occupancy entity.~~
-4. ~~Local feedback: buzzer and button.~~
-5. **Hardware bring-up** — run the Tier 3 checklist in
-   [docs/testing.md](docs/testing.md) on a real board, and measure the BME280
-   self-heating offset.
-6. Custom PCB, ESP32-C6, `hardware/rev-a`.
+Full scope, definition of done, and what each milestone deliberately excludes:
+[docs/roadmap.md](docs/roadmap.md).
 
 ## License
 
