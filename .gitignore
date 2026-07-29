@@ -15,3 +15,6 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+
+# Finder's "Compress" output — never part of the project.
+Archive*.zip
