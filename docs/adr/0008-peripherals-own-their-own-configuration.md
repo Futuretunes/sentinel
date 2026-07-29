@@ -1,7 +1,8 @@
 # ADR-0008: A peripheral's own configuration entities are preferred over reimplementing its behaviour
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-07-30
+- **Resolved:** 2026-07-30 — see review note
 
 ## Context
 
@@ -80,3 +81,31 @@ instance a timeout with 10-second granularity when a room needs 2 — or a secon
 supported radar has no equivalent control. In either case the firmware-side
 filter comes back, and the consequence is a major version bump because
 *Presence Timeout* changes meaning.
+
+---
+
+## Review note — 2026-07-30
+
+This ADR was left `Proposed` pending exactly one fact: how coarse is the
+LD2410C's own timeout, actually? The "Revisit if" clause above named the
+failure condition — "a timeout with 10-second granularity when a room needs
+2" — without knowing whether that condition held.
+
+It does not. ESPHome's `ld2410` component
+(`components/ld2410/number/__init__.py`) registers the timeout number with
+`min_value=0, max_value=65535, step=1`, unit seconds — one-second resolution
+across roughly eighteen hours. That is finer than a hand-tuned firmware filter
+would realistically offer, and finer than any room's presence tuning needs to
+be. The concern the ADR was provisionally accepted against does not apply.
+
+The two distance-gate numbers (`max_move_distance_gate`,
+`max_still_distance_gate`) are coarser — `min_value=2, max_value=8, step=1`,
+addressing the radar's own 0.75 m gates rather than a continuous distance.
+That coarseness is not a cost of this ADR's decision: gate granularity is a
+property of the LD2410C itself, and a firmware-side filter could not have
+offered finer resolution either, since the radar never reports a continuous
+distance to filter. Nothing to accept or reject there.
+
+**Status moved to Accepted.** No code changed — `firmware/packages/presence.yaml`
+already implements the decision as written. This resolution closes the
+corresponding line in the [v0.1 definition of done](../roadmap.md#definition-of-done--v01).

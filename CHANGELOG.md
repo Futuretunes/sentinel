@@ -8,6 +8,15 @@ what a user must change in Home Assistant before flashing.
 
 ## [Unreleased]
 
+### Resolved
+
+- [ADR 0008](docs/adr/0008-peripherals-own-their-own-configuration.md) moved
+  from Proposed to Accepted. The LD2410C's `timeout` number is 1-second
+  granularity across ~18 hours — finer than a hand-written firmware filter
+  would realistically offer — so the concern the ADR was provisionally
+  accepted against does not hold. No code change; `presence.yaml` already
+  implements the decision as written.
+
 ### Added — baseline firmware
 
 - First working firmware for the ESP32-C3 SuperMini, covering all seven baseline

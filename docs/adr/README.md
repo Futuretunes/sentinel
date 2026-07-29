@@ -64,7 +64,7 @@ thing to install before you can think.
 | [0005](0005-semver-keyed-to-entity-ids.md) | SemVer, with the public API defined as HA entity IDs | Accepted, narrowed |
 | [0006](0006-no-role-profiles-layer.md) | No profiles/roles layer | Rejected |
 | [0007](0007-buses-move-out-of-board-files.md) | Buses move out of board files into a package | Accepted |
-| [0008](0008-peripherals-own-their-own-configuration.md) | Peripherals own their own configuration | **Proposed** |
+| [0008](0008-peripherals-own-their-own-configuration.md) | Peripherals own their own configuration | Accepted |
 
 Three of these carry review notes from the first architecture review, which is
 the process working rather than a sign it failed. A decision that survives a

@@ -139,14 +139,16 @@ There is no partial credit and no "mostly done."
 - [ ] Runs 24 hours continuously with no reboot
 - [ ] An OTA update has been exercised at least once, old build to new
 - [x] Zero lambdas, zero external components, zero custom C++
-- [ ] [ADR 0008](adr/0008-peripherals-own-their-own-configuration.md) resolved
-      to Accepted or Rejected — a product-facing decision (is the LD2410C's own
-      timeout granularity actually usable in practice?) should not ship
-      genuinely undecided
+- [x] [ADR 0008](adr/0008-peripherals-own-their-own-configuration.md) resolved
+      to Accepted or Rejected — resolved Accepted: the LD2410C's timeout number
+      is 1-second granularity across ~18 hours, finer than any firmware filter
+      would realistically offer
 
-v0.1 is validated and compiled but **not yet done** — the unchecked items above
-are exactly what remains, and closing them is the next work, not a new
-milestone.
+v0.1 is validated and compiled but **not yet done** — the four remaining
+unchecked items all require a physically flashed board and a Home Assistant
+instance to adopt it into. None of them can be closed from this repository;
+they are the next work, not a new milestone, and they are exactly the reason
+[testing.md](testing.md) calls Tier 3 a human checklist rather than a CI job.
 
 ## Roadmap
 
