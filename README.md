@@ -25,7 +25,7 @@ once and then left in a wall for years.
 
 - Not a generic IoT framework.
 - Not a platform for arbitrary hardware. It supports the parts listed in
-  [docs/hardware.md](docs/hardware.md) and welcomes new *boards*, not new
+  [docs/parts-and-pins.md](docs/parts-and-pins.md) and welcomes new *boards*, not new
   architectures.
 - Not a Home Assistant replacement. Automation logic belongs in HA. The node
   reports state and handles only what must survive a network outage.
@@ -53,16 +53,20 @@ Firmware never depends on the development board — see
 
 ## Repository layout
 
+Three directories, and the same three in ten years:
+
 ```
-boards/      One file per physical board. Pins and buses only.
-packages/    One file per functional concern. No pin numbers, ever.
-nodes/       One file per physical device. Thin: substitutions + package list.
-hardware/    Schematic, PCB and revision history for the custom board.
-docs/        Architecture, conventions and decision records.
+firmware/    Everything ESPHome builds: boards/, packages/, nodes/
+hardware/    Everything physical: one directory per PCB revision
+docs/        Architecture, conventions and decision records
 ```
 
-Each of those directories has its own README describing the local rules.
-Start with [docs/architecture.md](docs/architecture.md) for the why.
+Sentinel is not only firmware, so firmware does not sprawl across the top level.
+`hardware/` grows to hold schematics, fab outputs, BOMs, enclosure models and
+production notes as the PCB progresses.
+
+Start with [docs/principles.md](docs/principles.md) — three minutes — then
+[docs/architecture.md](docs/architecture.md) for the why.
 
 ---
 
@@ -81,7 +85,7 @@ cp secrets.yaml.example secrets.yaml
 Fill in your Wi-Fi credentials and API key, then flash the dev node:
 
 ```bash
-esphome run nodes/sentinel-dev.yaml
+esphome run firmware/nodes/sentinel-dev.yaml
 ```
 
 Full setup, including the edit-validate-flash loop, is in
@@ -91,10 +95,14 @@ Full setup, including the edit-validate-flash loop, is in
 
 ## Documentation
 
+Nine documents, deliberately. A new one has to justify why no existing document
+could hold the content.
+
 | Document | Read it when |
 | --- | --- |
-| [architecture.md](docs/architecture.md) | You want to understand how the pieces fit — **start here** |
-| [hardware.md](docs/hardware.md) | Wiring a board, adding a sensor, checking a pin |
+| [principles.md](docs/principles.md) | **Start here.** Three minutes, and it decides most arguments |
+| [architecture.md](docs/architecture.md) | You want to understand how the pieces fit |
+| [parts-and-pins.md](docs/parts-and-pins.md) | Wiring a board, adding a sensor, checking a pin |
 | [conventions.md](docs/conventions.md) | Writing or reviewing a change |
 | [home-assistant.md](docs/home-assistant.md) | Adding an entity, or automating against one |
 | [development.md](docs/development.md) | Setting up a working environment |

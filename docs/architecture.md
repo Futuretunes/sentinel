@@ -23,36 +23,50 @@ That gives three layers. There are no others.
 
 ## The three layers
 
+Everything ESPHome builds lives under `firmware/`. Paths below are relative to
+it.
+
 ```
-nodes/sentinel-living-room.yaml     "I am in the living room, on rev-a, with everything"
+nodes/sentinel-living-room.yaml   "living room, rev-a, everything populated"
         │
-        ├── boards/esp32c6_sentinel_rev_a.yaml    pins + buses
+        ├── boards/esp32c6_sentinel_rev_a.yaml   pins, and only pins
         │
-        └── packages/core.yaml                    wifi, api, ota
-            packages/presence.yaml                LD2410C
-            packages/illuminance.yaml             BH1750
-            packages/climate.yaml                 BME280
-            packages/status_led.yaml              WS2812
-            packages/buzzer.yaml                  piezo
-            packages/button.yaml                  push button
-            packages/diagnostics.yaml             uptime, RSSI, version
+        ├── packages/core.yaml           baseline: wifi, api, ota, logger
+        ├── packages/buses.yaml          baseline: i2c and uart
+        │
+        └── packages/presence.yaml       LD2410C
+            packages/illuminance.yaml    BH1750
+            packages/climate.yaml        BME280
+            packages/status_led.yaml     WS2812
+            packages/buzzer.yaml         piezo
+            packages/button.yaml         push button
+            packages/diagnostics.yaml    the node's own health
 ```
 
-### `boards/` — where hardware lives
+`core` and `buses` are the **baseline** — every node includes them. Everything
+below is a menu.
 
-A board file describes a piece of physical hardware and nothing else:
+### `firmware/boards/` — where hardware lives
 
-- the ESPHome `esp32:` block (board, variant, framework),
-- every pin in the pin contract, as substitutions,
-- the **buses** — I²C and UART — with their reserved IDs.
+A board file is a **pin table**. It contains:
 
-A board file contains no sensors, no entities, no automations. If you can
-imagine two different rooms wanting it differently, it does not belong here.
+- the ESPHome `esp32:` block (board, variant, `framework: esp-idf`, `min_version`),
+- one substitution per pin the board actually carries.
+
+Nothing else. No buses, no sensors, no entities, no automations. Reviewing a
+board file is therefore a single question — *is every pin number right?* — which
+is the only question a reviewer of a board file can usefully answer.
 
 **A GPIO number appears in exactly one place in this repository: a board file.**
 That single rule is the entire hardware abstraction layer.
 
-### `packages/` — where behaviour lives
+A board defines pins for the hardware it carries, and no more. A board file
+claiming radar pins on a board with no radar footprint would be stating
+something false. If a node includes a package whose pins its board does not
+define, validation fails and names the missing substitution — which is the
+outcome we want ([principle 5](principles.md)).
+
+### `firmware/packages/` — where behaviour lives
 
 One file per functional concern. A package:
 
@@ -64,11 +78,57 @@ One file per functional concern. A package:
 A package must work unchanged on both the C3 dev board and the C6 PCB. If it
 cannot, the difference belongs in the board file or in an ADR.
 
-Packages are flat — no subdirectories. Eight files are navigable, and these
+Packages are flat — no subdirectories. Nine files are navigable, and these
 paths become public API the moment someone consumes this repo remotely
 (see [Compatibility](#compatibility-and-the-public-api)).
 
-### `nodes/` — where instances live
+#### How big is a package?
+
+**A package is a thing a node can meaningfully not have.** That is the whole
+sizing rule, and it derives package boundaries from hardware rather than taste.
+
+- `illuminance` is a package: a node might have no light sensor.
+- `temperature` is **not** a package: it comes off the same chip as humidity and
+  pressure, so no node can have one without the others. They are one package,
+  `climate`.
+- `core` and `buses` are the two exceptions. Nothing works without them, so they
+  are the baseline rather than menu items — named as such, so the exception
+  cannot quietly grow to three.
+
+This rule answers the questions people actually argue about. Splitting
+`climate` into three files would create options no node can exercise. Merging
+`buzzer` into `status_led` would force a silent node to carry a speaker.
+
+#### Naming the responsibility
+
+**You must be able to state a package's responsibility in one sentence with no
+"and".** If the sentence needs "and", it is two packages.
+
+This is the rule that keeps `core.yaml` honest. Its responsibility is
+*everything a node needs to be reachable on the network and updatable* — Wi-Fi,
+API, OTA, logger, fallback AP. That is one sentence, no conjunction, and it
+gives a sharp admission test:
+
+> Would a node without this still be reachable and updatable?
+
+If yes, it does not belong in `core`. A temperature offset, a buzzer default, a
+status colour — all fail the test, which is exactly how a kitchen sink is
+prevented. `diagnostics` gets the same treatment: *entities that report the
+node's own health rather than the room's state.* Uptime, Wi-Fi signal and
+version all pass; a filtered temperature does not.
+
+#### What never belongs in a package
+
+- **GPIO numbers.** They live in board files, always.
+- **A room name, a static IP, or anything true of one installation.** Node file.
+- **Decisions that could be a Home Assistant automation.** See
+  [Where logic belongs](#where-logic-belongs) and
+  [principle 7](principles.md).
+- **`framework:` or chip-conditional configuration.** If a package needs to know
+  which board it is on, the pin contract is wrong.
+- **A second responsibility**, however small and however related.
+
+### `firmware/nodes/` — where instances live
 
 A node file is thin, and staying thin is the point. It sets substitutions
 (name, room, board) and lists packages. Roughly thirty lines. Reading one
@@ -101,8 +161,10 @@ TX and RX are named **from the ESP's point of view**, always. This is the most
 common wiring mistake in the entire project and the naming exists to prevent
 it. The board file's comments should state the physical header pin too.
 
-A board defines every pin in the contract even for hardware it does not carry.
-Unused substitutions are free; conditional logic is not.
+A board defines the pins for the hardware it carries — not the whole table. A
+node that includes a package whose pins are undefined fails `esphome config`
+with the missing substitution named, which is a better outcome than a board file
+that describes hardware it does not have.
 
 ### Substitutions a node must define
 
@@ -116,26 +178,33 @@ Unused substitutions are free; conditional logic is not.
 
 | ID | Declared by | Used by |
 | --- | --- | --- |
-| `i2c_bus` | board | `illuminance`, `climate` |
-| `uart_radar` | board | `presence` |
+| `i2c_bus` | `buses` | `illuminance`, `climate` |
+| `uart_radar` | `buses` | `presence` |
 | `led_status` | `status_led` | `presence`, `diagnostics` |
 | `buzzer_out` | `buzzer` | `button` |
 
 Do not invent an ID that a second package needs to know about without adding
 it to this table.
 
-## Why buses live in the board file
+## Why buses are a package, not part of a board file
 
-Both `illuminance` and `climate` need I²C. If each declared its own `i2c:`
-block, two packages would co-own one piece of hardware and their merge
-behaviour would depend on ESPHome internals. Putting the bus in the board file
-— where the pins already are — gives it a single obvious owner.
+Both `illuminance` and `climate` need I²C, so the bus needs exactly one owner —
+two packages declaring their own `i2c:` block would make correctness depend on
+ESPHome's list-merge behaviour.
 
-The cost: a node with no radar still instantiates a UART. An idle peripheral is
-harmless. The alternative — separate `bus_i2c.yaml` and `bus_uart.yaml`
-packages — is more precise but adds two files and two include lines per node
-for no functional gain. This is deliberately the simpler wrong-in-theory
-option; see [ADR 0003](adr/0003-board-abstraction-via-substitutions.md).
+The first design gave that ownership to the board file, since the pins were
+already there. That was wrong, for a reason worth remembering: **board files are
+per-board, so a bus declared there is duplicated once per board.** Four board
+files means four copies of an identical `i2c:` block, and the frequency will
+eventually be changed in one of them.
+
+`firmware/packages/buses.yaml` declares both buses once, built from the board's pin
+substitutions. Board files shrink to pure pin tables, and bus configuration
+cannot drift because there is only one copy. The cost is one more baseline
+package in every node file.
+
+See [ADR 0007](adr/0007-buses-move-out-of-board-files.md), which supersedes this
+part of [ADR 0003](adr/0003-board-abstraction-via-substitutions.md).
 
 ## Board abstraction strategy
 
@@ -145,7 +214,7 @@ Two boards, one firmware:
 | --- | --- | --- |
 | Role | development | production |
 | Framework | ESP-IDF | ESP-IDF |
-| Pin source | `boards/esp32c3_supermini.yaml` | `boards/esp32c6_sentinel_rev_a.yaml` |
+| Pin source | `firmware/boards/esp32c3_supermini.yaml` | `firmware/boards/esp32c6_sentinel_rev_a.yaml` |
 
 Both use ESP-IDF. That is not a coincidence — it is the decision that makes
 board independence cheap. Driver choices in ESPHome sometimes differ by
@@ -153,8 +222,8 @@ framework (notably addressable LEDs), and standardising on one framework
 removes an entire class of divergence. The C6 requires ESP-IDF regardless.
 See [ADR 0002](adr/0002-esp-idf-framework-only.md).
 
-Adding a board means adding one file to `boards/` and one row to
-[hardware.md](hardware.md). It must never require editing a package. If it
+Adding a board means adding one file to `firmware/boards/` and one row to
+[parts-and-pins.md](parts-and-pins.md). It must never require editing a package. If it
 does, the pin contract is wrong — fix the contract, not the package.
 
 ## Where logic belongs
@@ -179,19 +248,40 @@ firmware needs a flash.
 Sentinel has three public interfaces. Changing any of them is a breaking change
 under [our versioning rules](releasing.md):
 
-1. **Home Assistant entity IDs.** Renaming one silently breaks a user's
-   automations. This is the interface that matters most.
+1. **Consumer entity IDs.** Renaming one silently breaks a user's automations.
+   This is the interface that matters most. Diagnostic entities are explicitly
+   *not* covered — see [releasing.md](releasing.md).
 2. **The pin and ID contract**, plus package file paths. Downstream users
-   consume `packages/` over git.
+   consume `firmware/packages/` over git.
 3. **Pinout compatibility** with a released PCB revision.
+
+## Repository shape
+
+Three top-level directories, and the same three in ten years:
+
+| | |
+| --- | --- |
+| `firmware/` | everything ESPHome builds — `boards/`, `packages/`, `nodes/` |
+| `hardware/` | everything physical, one directory per PCB revision |
+| `docs/` | this, plus the decision records |
+
+Firmware is nested rather than spread across three top-level directories,
+because the repository is not only firmware. `hardware/` will grow to hold
+schematics, fab outputs, BOMs, enclosure models and production notes, and a
+layout that gives firmware three slots and hardware one would misrepresent the
+project within a year.
+
+This costs one path segment on package includes, which are public API. That is
+why it was done before the first release: the change is free today and a
+breaking change after.
 
 ## What was deliberately left out
 
 | Rejected | Why |
 | --- | --- |
 | Custom / external C++ components | Break on ESPHome's monthly releases, demand C++ knowledge from contributors, and every planned part is natively supported. [ADR 0001](adr/0001-yaml-only-no-external-components.md) |
-| A `profiles/` or `roles/` layer bundling package sets | Saves ten duplicated lines, costs a reader an extra file hop to learn what a node contains. Revisit past ~5 identical nodes. [ADR 0006](adr/0006-no-role-profiles-layer.md) |
-| Subdirectories under `packages/` | Longer include paths, and those paths are public API. Eight flat files need no taxonomy. |
+| A `profiles/` or `roles/` layer bundling package sets | Saves ten duplicated lines, costs a reader an extra file hop to learn what a node contains. Downstream users can write their own. [ADR 0006](adr/0006-no-role-profiles-layer.md) |
+| Subdirectories under `firmware/packages/` | Longer include paths, and those paths are public API. Nine flat files need no taxonomy; revisit past ~15. |
 | A build system / Makefile / task runner wrapping ESPHome | `esphome run <file>` is already the interface. A wrapper is a second thing to learn and a second thing to break. |
 | Templating YAML with Jinja, Ansible or a script | Substitutions cover every real need here. Generated YAML is unreadable in diffs and undebuggable in ESPHome's error messages. |
 | MQTT alongside the native API | The native API is faster, encrypted and gives HA proper device discovery. Adding MQTT doubles the entity surface for a use case nobody has stated. |

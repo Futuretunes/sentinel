@@ -57,3 +57,26 @@ refactor.
 There are five or more nodes with identical package lists, **and** a package has
 been added to all of them at least once. Two conditions, because the first alone
 is not evidence of pain.
+
+---
+
+## Review note — 2026-07-30
+
+Appended after the first architecture review. The original text above is
+unchanged.
+
+The revisit condition was written as though the nodes would be in this
+repository. They will not be. `firmware/nodes/` holds exactly two files — the
+dev node and one reference node — and everyone else's rooms live in their own
+Home Assistant configuration.
+
+So a deployment with thirty nodes creates thirty duplicated package lists in
+**someone else's repository**, where this project's `profiles/` layer could not
+help them anyway; they would write their own, which the current design already
+permits at zero cost.
+
+The condition is therefore restated: revisit when **downstream users are
+visibly reinventing the same profile** — the same package list appearing in
+several unrelated people's configurations, in issues or in forum posts. That is
+evidence the project should ship it. Node count in this repository is not
+evidence of anything, and the original condition could never have triggered.

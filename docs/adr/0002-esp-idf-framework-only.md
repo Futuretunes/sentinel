@@ -36,7 +36,7 @@ Hard:
 - Arduino-only external components are unavailable. Free, given
   [ADR 0001](0001-yaml-only-no-external-components.md) forbids them regardless.
 - Much community ESPHome material assumes Arduino. Copy-pasted snippets may not
-  validate, and the reason will not be obvious. [hardware.md](../hardware.md)
+  validate, and the reason will not be obvious. [parts-and-pins.md](../parts-and-pins.md)
   calls out the specific traps.
 - ESP-IDF builds are somewhat slower and use more disk.
 

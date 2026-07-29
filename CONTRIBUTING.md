@@ -4,21 +4,26 @@ Sentinel is a small project meant to last a long time. That shapes what a good
 contribution looks like: readable beats clever, and a change that a stranger can
 understand in two years beats one that is shorter today.
 
-Read [docs/architecture.md](docs/architecture.md) first. It is the shortest path
+Read [docs/principles.md](docs/principles.md) and then
+[docs/architecture.md](docs/architecture.md). Together they are the shortest path
 to a PR that will be accepted, and most review comments are really "you have not
-read that yet".
+read those yet".
 
 ## Before you open a PR
 
-- [ ] `esphome config` passes for **every** file in `nodes/`
+- [ ] `esphome config` passes for **every** file in `firmware/nodes/`
 - [ ] `yamllint .` is clean
 - [ ] `esphome compile` passes for one node per affected board
-- [ ] **No GPIO numbers outside `boards/`**
-- [ ] New pins added to **every** board file, not just the one you are using
-- [ ] New entities have `device_class`, `state_class` and a unit, and are in the
-      tables in [docs/home-assistant.md](docs/home-assistant.md)
+- [ ] **No GPIO numbers outside `firmware/boards/`**
+- [ ] A new pin is added to the board files whose hardware actually has it, and
+      to the contract table in [docs/architecture.md](docs/architecture.md)
+- [ ] New entities have `device_class`, `state_class` and a unit, and the
+      consumer/diagnostic/internal choice is deliberate
+      ([docs/home-assistant.md](docs/home-assistant.md))
 - [ ] Docs updated in the same PR
 - [ ] Comments explain *why*; magic numbers carry a unit and a source
+- [ ] The change does not violate a numbered
+      [engineering principle](docs/principles.md)
 
 ## Say what you tested on
 
@@ -46,12 +51,12 @@ writing the code twice.
 
 ## What is welcome
 
-**New boards.** The best kind of contribution: one file in `boards/`, one row in
-[docs/hardware.md](docs/hardware.md), no changes anywhere else. If your board
+**New boards.** The best kind of contribution: one file in `firmware/boards/`, one row in
+[docs/parts-and-pins.md](docs/parts-and-pins.md), no changes anywhere else. If your board
 needs a package edited, that is a bug in the pin contract and worth reporting on
 its own.
 
-**Hardware traps.** A note in `docs/hardware.md` about a pin that does not work,
+**Hardware traps.** A note in `docs/parts-and-pins.md` about a pin that does not work,
 a sensor that self-heats, or a clone board that behaves oddly saves the next
 person an afternoon. These are small PRs with a high return.
 
@@ -60,6 +65,25 @@ do. Docs drifting from reality is the main way a project like this decays.
 
 **Bug reports with logs.** `esphome logs` output plus your board and ESPHome
 version. That is usually enough to find it.
+
+## Three directories that must not become dumping grounds
+
+Each has a hard cap, because "one more file won't hurt" is how a tidy repository
+stops being one.
+
+**`firmware/nodes/` holds exactly two files** — `sentinel-dev.yaml` and one
+reference room node. A PR adding your own rooms will be declined; your house is
+not a fixture this project can test or maintain. Keep node files in your own
+Home Assistant configuration and consume Sentinel as a remote package.
+
+**`docs/` has a fixed table of contents** in the [README](README.md). A new
+document requires saying which existing document could not hold the content.
+Nine maintained documents beat twenty that nobody trusts.
+
+**`firmware/packages/` grows only by whole responsibilities.** A package must
+pass both tests in
+[architecture.md](docs/architecture.md#how-big-is-a-package): something a node
+can meaningfully not have, and a one-sentence responsibility with no "and".
 
 ## What will be pushed back on
 
@@ -70,7 +94,7 @@ Not because the ideas are bad, but because they conflict with recorded decisions
 - Arduino framework support ([ADR 0002](docs/adr/0002-esp-idf-framework-only.md))
 - New abstraction layers, profiles, generators ([ADR 0004](docs/adr/0004-three-layer-package-model.md), [ADR 0006](docs/adr/0006-no-role-profiles-layer.md))
 - Entity renames without a migration note ([ADR 0005](docs/adr/0005-semver-keyed-to-entity-ids.md))
-- Logic that belongs in a Home Assistant automation ([docs/architecture.md](docs/architecture.md#where-logic-belongs))
+- Logic that belongs in a Home Assistant automation ([docs/architecture.md](docs/architecture.md#where-logic-belongs), [principle 7](docs/principles.md))
 - Support for hardware not on the roadmap. Sentinel is a room node, not a
   framework. Forking for a different device is a reasonable thing to do.
 

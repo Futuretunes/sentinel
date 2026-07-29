@@ -18,11 +18,11 @@ Exactly three layers, matching the three things that actually vary:
 
 | Layer | Varies with | Contains |
 | --- | --- | --- |
-| `boards/` | the board | pins, chip config, buses |
-| `packages/` | the feature set | one functional concern per file |
-| `nodes/` | the installation | substitutions and a package list |
+| `firmware/boards/` | the board | pins, chip config, buses |
+| `firmware/packages/` | the feature set | one functional concern per file |
+| `firmware/nodes/` | the installation | substitutions and a package list |
 
-`packages/` is flat — no subdirectories. Node files are thin, ideally around
+`firmware/packages/` is flat — no subdirectories. Node files are thin, ideally around
 thirty lines, and are the single place to look to know what a physical device
 does.
 
@@ -56,7 +56,7 @@ core/features/optional)** — each layer added is another file a reader must ope
 to answer "what does this node do". [ADR 0006](0006-no-role-profiles-layer.md)
 covers the specific case.
 
-**Subdirectories under `packages/`** — a taxonomy for eight files, at the cost
+**Subdirectories under `firmware/packages/`** — a taxonomy for eight files, at the cost
 of longer public-API paths. Revisit past roughly fifteen packages.
 
 **One monolithic `sentinel.yaml` with everything, gated by substitutions** —
@@ -65,6 +65,23 @@ actually work. Worth recording because it is the first thing people try.
 
 ## Revisit if
 
-`packages/` exceeds roughly fifteen files, at which point grouping earns its
+`firmware/packages/` exceeds roughly fifteen files, at which point grouping earns its
 keep, or if node count grows enough that duplicated package lists become a real
 maintenance cost.
+
+---
+
+## Review note — 2026-07-30
+
+Appended after the first architecture review. The original text above is
+unchanged.
+
+The layer table says `firmware/boards/` contains "pins, chip config, buses".
+Buses moved to a package — see
+[ADR 0007](0007-buses-move-out-of-board-files.md). Board files now contain pins
+and chip config only.
+
+The three-layer decision itself survived unchanged. The layers also moved under
+`firmware/`, so that the repository can hold PCB, enclosure and production
+artefacts without firmware occupying three of five top-level directories; the
+paths in this ADR were updated, the reasoning was not.

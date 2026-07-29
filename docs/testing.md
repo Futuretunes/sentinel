@@ -13,7 +13,7 @@ Each catches a distinct class of failure.
 ## Tier 1 — Validation (every change, in CI)
 
 ```bash
-esphome config nodes/sentinel-dev.yaml
+esphome config firmware/nodes/sentinel-dev.yaml
 ```
 
 Resolves packages, applies substitutions, and validates every component's
@@ -23,13 +23,13 @@ Catches: typos, missing substitutions, broken include paths, invalid pins for a
 chip, schema mistakes, renamed components. In practice this is most of the
 mistakes anyone actually makes.
 
-Run against **every** file in `nodes/`. That is the point of committing example
+Run against **every** file in `firmware/nodes/`. That is the point of committing example
 nodes — they are the test fixtures.
 
 ## Tier 2 — Compilation (every change, in CI, one node per board)
 
 ```bash
-esphome compile nodes/sentinel-dev.yaml
+esphome compile firmware/nodes/sentinel-dev.yaml
 ```
 
 Minutes, not seconds. Needs the toolchain, not the hardware.
@@ -84,8 +84,14 @@ linter, and `truthy`, because ESPHome idiomatically uses `on`/`off`.
 ## Continuous integration
 
 `.github/workflows/validate.yml` runs Tier 1 on every node and Tier 2 on one
-node per board. It uses a placeholder `secrets.yaml` generated in the workflow,
-since real secrets are never committed.
+node per board. It builds `secrets.yaml` from `secrets.yaml.example` with a
+freshly generated API encryption key, so no key visible in CI logs or in the
+repository can end up on a real device.
+
+Note that `secrets.yaml.example` must stay *valid*, not merely descriptive —
+ESPHome rejects a malformed `api_encryption_key` at validation time, which would
+fail every CI run. The first draft of that file shipped an invalid placeholder;
+[principle 5](principles.md) is in the list because of mistakes like it.
 
 Tier 3 is not in CI and never will be. It is a release gate, listed in
 [releasing.md](releasing.md).

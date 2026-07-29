@@ -1,6 +1,6 @@
 # ADR-0003: Board abstraction is a substitution contract, not a code layer
 
-- **Status:** Accepted
+- **Status:** Accepted; bus ownership superseded in part by [ADR 0007](0007-buses-move-out-of-board-files.md)
 - **Date:** 2026-07-30
 
 ## Context
@@ -75,3 +75,28 @@ files. Rejected firmly.
 A third board appears whose hardware differs enough that "every board defines
 every pin" becomes dishonest — for example a variant with no radar at all. At
 that point separate bus packages become the better trade.
+
+---
+
+## Review note — 2026-07-30
+
+Appended after the first architecture review. The original text above is
+unchanged.
+
+Two parts of this ADR did not survive:
+
+1. **Bus ownership.** Superseded by
+   [ADR 0007](0007-buses-move-out-of-board-files.md). The consequence analysis
+   above missed that board files are per-board, so putting buses in them
+   duplicates the bus declaration once per board.
+2. **"A board defines every pin in the contract even for hardware it does not
+   carry."** Dropped. A board file that declares radar pins for a board with no
+   radar footprint states something false, and the rule existed only to avoid
+   conditionals that were never needed. A board now defines pins for the
+   hardware it carries; a node including a package whose pins are undefined
+   fails validation with a clear message, which is the better outcome
+   ([principle 5](../principles.md)).
+
+The core decision — that board abstraction is a documented substitution
+contract rather than a code layer — survived review unchanged, and the change
+in (1) strengthens it: board files are now pure pin tables.

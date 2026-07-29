@@ -5,20 +5,39 @@
 Sentinel uses **Semantic Versioning** (`MAJOR.MINOR.PATCH`), which is only
 meaningful if the public API is defined. Sentinel's public API is:
 
-1. **Home Assistant entity IDs.** Renaming one breaks a user's automations.
-2. **The pin and ID contract**, plus `packages/` file paths — downstream users
-   consume this repository as a remote ESPHome package.
+1. **Consumer entity IDs** — the small set in
+   [home-assistant.md](home-assistant.md#consumer-entities--what-users-automate-against).
+   Renaming one breaks a user's automations.
+2. **The pin and ID contract**, plus `firmware/packages/` file paths —
+   downstream users consume this repository as a remote ESPHome package.
 3. **Pinout compatibility** with a released PCB revision.
+
+**Diagnostic entities are deliberately excluded.** Their IDs may change in a
+minor release. Nobody's lights depend on `Uptime`, and including them would make
+almost every release a major one — at which point the version number stops
+carrying information, which is the only reason it exists. This was a judgement
+call in the first draft; making it a rule removes an escape hatch that would
+have eroded.
 
 | Bump | When |
 | --- | --- |
-| **MAJOR** | An entity ID changes or disappears. A substitution or reserved ID is renamed or removed. A package file moves. A pinout stops being compatible. |
-| **MINOR** | New entities, new packages, new boards, new tuning controls. Anything additive. |
+| **MAJOR** | A consumer entity ID changes or disappears. A substitution or reserved ID is renamed or removed. A package file moves. A pinout stops being compatible. |
+| **MINOR** | New entities, new packages, new boards, new tuning controls, diagnostic renames. Anything additive to the consumer surface. |
 | **PATCH** | Fixes, calibration changes, documentation, dependency bumps. No interface change. |
 
-ESPHome itself uses CalVer. Sentinel deliberately does not follow it: a date
-tells a user nothing about whether upgrading will break their automations, and
-that is the only question they have. SemVer answers it.
+### Why not CalVer, given ESPHome uses it
+
+Two reasons, and the second is the stronger one.
+
+A date carries no information about whether upgrading will break your
+automations, which is the only question a user has before flashing.
+
+More importantly, **Sentinel's release cadence is meant to be irregular and
+slow.** A room node that works needs no updates
+([principle 2](principles.md)). Under CalVer, a healthy finished project
+publishing `2027.3.0` and nothing since reads as abandoned. Under SemVer,
+`2.1.0` reads as stable. The scheme should not punish the project for reaching
+its goal.
 
 ## What is *not* versioned with the firmware
 
@@ -46,7 +65,7 @@ canonical example). Therefore:
 - Upgrading the tested ESPHome version is at minimum a PATCH release with a
   full Tier 3 smoke test. It is not a silent dependency bump.
 
-Downstream users consuming `packages/` remotely must pin a **tag**, not `main`.
+Downstream users consuming `firmware/packages/` remotely must pin a **tag**, not `main`.
 `main` may change entity IDs between releases; a tag may not.
 
 ## Release philosophy

@@ -2,7 +2,7 @@
 
 Parts, the ESPHome component that owns each one, and the board-specific traps.
 
-Pin numbers themselves live in `boards/*.yaml` — that is the only place they
+Pin numbers themselves live in `firmware/boards/*.yaml` — that is the only place they
 appear. This document explains the *choices*; the board file is the source of
 truth for the *values*.
 
@@ -92,7 +92,7 @@ Traps:
 2. Add a row to the table above with its traps.
 3. Add it to the compatibility matrix in [releasing.md](releasing.md).
 
-If adding a board requires editing a file in `packages/`, stop. The pin
+If adding a board requires editing a file in `firmware/packages/`, stop. The pin
 contract is incomplete — extend the contract instead, and update every board.
 
 ## Pin selection rules

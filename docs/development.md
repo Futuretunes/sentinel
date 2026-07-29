@@ -25,7 +25,7 @@ cp secrets.yaml.example secrets.yaml
 Validate first — it takes about a second and catches most mistakes:
 
 ```bash
-esphome config nodes/sentinel-dev.yaml
+esphome config firmware/nodes/sentinel-dev.yaml
 ```
 
 This resolves every package and substitution and prints the fully merged
@@ -35,7 +35,7 @@ this is the answer, and it is faster than reasoning about it.
 Then flash. First time over USB:
 
 ```bash
-esphome run nodes/sentinel-dev.yaml
+esphome run firmware/nodes/sentinel-dev.yaml
 ```
 
 After that, OTA works over the network and is much faster. `esphome run`
@@ -44,7 +44,7 @@ picks OTA automatically once the node is reachable.
 Logs, without reflashing:
 
 ```bash
-esphome logs nodes/sentinel-dev.yaml
+esphome logs firmware/nodes/sentinel-dev.yaml
 ```
 
 ## Working without the hardware
@@ -60,22 +60,28 @@ neither. Do not let absent hardware block a docs PR.
 
 An ESP32-C6 devkit plus a board file that maps the same pin contract to the
 devkit's header is enough to exercise the C6 code path before the PCB exists.
-That board file belongs in `boards/` like any other — a temporary bring-up
+That board file belongs in `firmware/boards/` like any other — a temporary bring-up
 board is still a board.
 
 ## Adding a sensor
 
-1. Read [architecture.md](architecture.md) if you have not.
-2. Add the pin(s) to the contract table and to **every** board file.
-3. Create `packages/<concern>.yaml`. Reference pins only via substitutions.
-4. Add its entities to the tables in [home-assistant.md](home-assistant.md),
-   with a device class and a state class.
+1. Read [architecture.md](architecture.md) if you have not. Check the sensor is
+   genuinely a separate package — the test is whether a node could have the rest
+   of Sentinel without it.
+2. Add the pin(s) to the contract table in [architecture.md](architecture.md),
+   and to the board files whose hardware carries them.
+3. Create `firmware/packages/<concern>.yaml`. Reference pins only via
+   substitutions, buses only via `i2c_bus` / `uart_radar`.
+4. Decide the tier for each entity — consumer, diagnostic or internal — and set
+   `device_class` / `state_class` ([home-assistant.md](home-assistant.md)).
 5. Add it to the example node, or explain why it is opt-in.
-6. Add its traps to [hardware.md](hardware.md).
+6. Add its traps to [parts-and-pins.md](parts-and-pins.md).
 7. Validate every node file. Compile once per board.
 
-Step 2 is the one people skip. A pin that exists on one board and not another
-is how board independence quietly dies.
+Step 4 is the one people skip. Every entity that lands in the consumer tier is a
+promise you have to keep across major versions
+([releasing.md](releasing.md)) — default to diagnostic or internal, and promote
+only what someone will actually automate against.
 
 ## Debugging
 
@@ -85,7 +91,8 @@ is how board independence quietly dies.
 - **An I²C device is missing** — ESPHome logs an I²C scan at boot. If the
   address is absent, it is wiring or power, not configuration.
 - **The radar reports nothing** — check TX/RX are crossed
-  ([hardware.md](hardware.md#the-txrx-convention)), then the baud rate.
+  ([parts-and-pins.md](parts-and-pins.md#the-txrx-convention)), then the baud
+  rate.
 - **The node will not boot after a change** — you probably used a strapping
   pin. Check the trap list for your board.
 - **OTA stopped working** — flash over USB once; that always works, and it is

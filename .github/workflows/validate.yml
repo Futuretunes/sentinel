@@ -25,12 +25,15 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install esphome
-      - name: Provide placeholder secrets
-        run: cp secrets.yaml.example secrets.yaml
+      # A fresh key per run, so no CI-visible key can ever end up on a device.
+      - name: Provide throwaway secrets
+        run: |
+          sed "s|^api_encryption_key:.*|api_encryption_key: \"$(openssl rand -base64 32)\"|" \
+            secrets.yaml.example > secrets.yaml
       - name: Validate every node
         run: |
           shopt -s nullglob
-          nodes=(nodes/*.yaml)
+          nodes=(firmware/nodes/*.yaml)
           if [ ${#nodes[@]} -eq 0 ]; then
             echo "No node files yet — nothing to validate."
             exit 0
@@ -49,7 +52,7 @@ jobs:
       fail-fast: false
       matrix:
         # Add a node here when a board is added. One entry per board, not per node.
-        node: [nodes/sentinel-dev.yaml]
+        node: [firmware/nodes/sentinel-dev.yaml]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -73,6 +76,8 @@ jobs:
       - if: steps.exists.outputs.found == 'true'
         run: pip install esphome
       - if: steps.exists.outputs.found == 'true'
-        run: cp secrets.yaml.example secrets.yaml
+        run: |
+          sed "s|^api_encryption_key:.*|api_encryption_key: \"$(openssl rand -base64 32)\"|" \
+            secrets.yaml.example > secrets.yaml
       - if: steps.exists.outputs.found == 'true'
         run: esphome compile "${{ matrix.node }}"

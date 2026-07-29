@@ -33,7 +33,8 @@ Three tiers, and be honest about which one a new entity belongs in:
 
 ### Consumer entities — what users automate against
 
-Few, stable, obvious. These are the reason the device exists.
+Few, stable, obvious. These are the reason the device exists, and **this tier is
+the versioned public API** ([releasing.md](releasing.md)).
 
 | Entity | Type | Device class |
 | --- | --- | --- |
@@ -43,6 +44,13 @@ Few, stable, obvious. These are the reason the device exists.
 | Humidity | sensor | `humidity` |
 | Pressure | sensor | `pressure` |
 | Status LED | light | — |
+
+> This table is the **intended shape** of the consumer surface, not an
+> inventory. The authoritative list is the output of `esphome config`, and
+> changes to it are recorded in `CHANGELOG.md`. Treating it as an inventory is
+> how a document like this goes quietly out of date; treating it as a design
+> target is how it stays useful — if a release makes this table look small, the
+> release is the problem.
 
 If a user has to combine two Sentinel entities in a template to get the answer
 they wanted, the node should have done that work.
@@ -55,6 +63,12 @@ auto-generated cards while remaining available.
 
 Uptime, Wi-Fi signal, IP address, ESPHome version, firmware version, radar
 target distance, radar still/moving energy.
+
+**Diagnostic entity IDs are not part of the versioned API** and may be renamed
+in a minor release. That is the trade for keeping this tier free to evolve: if
+diagnostics were covered, nearly every release would be a major one. Do not
+build an automation on a diagnostic entity — and if you find yourself wanting
+to, that is a signal the value belongs in the consumer tier instead.
 
 ### Internal values — not entities at all
 

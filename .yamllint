@@ -22,5 +22,5 @@ rules:
   document-start: disable
 
 ignore: |
-  .esphome/
+  **/.esphome/
   .venv/

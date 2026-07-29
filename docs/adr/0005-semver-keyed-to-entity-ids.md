@@ -20,7 +20,7 @@ recreated under a new ID.
 Semantic Versioning, with the public API stated explicitly:
 
 1. Home Assistant entity IDs.
-2. The pin/ID substitution contract and `packages/` file paths.
+2. The pin/ID substitution contract and `firmware/packages/` file paths.
 3. Pinout compatibility with a released PCB revision.
 
 MAJOR for any change to those. MINOR for additive changes. PATCH for everything
@@ -34,7 +34,7 @@ Easy:
 - The version number answers the only question users have.
 - Naming an entity ID as public API forces the discipline that protects it.
   Careless renames become visibly expensive, which is the point.
-- Downstream users consuming `packages/` remotely can pin a tag with confidence
+- Downstream users consuming `firmware/packages/` remotely can pin a tag with confidence
   about what a minor bump means.
 
 Hard:
@@ -67,3 +67,19 @@ board respin is not a firmware change and vice versa.
 
 Nothing foreseeable. If the entity surface ever needs a wholesale rename, that
 is a major release, not a reason to change schemes.
+
+---
+
+## Review note — 2026-07-30
+
+Appended after the first architecture review. The original text above is
+unchanged.
+
+Item 1 of the public API — "Home Assistant entity IDs" — was too broad, and the
+"Hard" section conceded as much by calling diagnostic entities a judgement call.
+A rule with a judgement-call exemption is a rule that erodes.
+
+The API is now **consumer entity IDs only**. Diagnostic entity IDs may change in
+a minor release. This makes MAJOR rare enough to carry information, which was
+the entire point of choosing SemVer over CalVer, and it is honest: nobody
+automates on `Uptime`. See [releasing.md](../releasing.md).

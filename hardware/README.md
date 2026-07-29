@@ -1,29 +1,43 @@
 # hardware/
 
-Design files for the custom Sentinel PCB. Nothing here is required to build or
-flash the firmware.
+Everything physical: PCB, enclosure, bill of materials, fabrication outputs and
+production notes. Nothing here is required to build or flash the firmware.
 
-## Layout
+## Layout — revision first
 
 ```
 hardware/
   rev-a/
-    schematic.pdf        exported, reviewable without EDA software
-    sentinel.kicad_pro   project files
+    schematic.pdf        exported; reviewable without EDA software
+    pcb/                 KiCad project files
     bom.csv
+    fab/                 gerbers, drill, pick-and-place
+    enclosure/           STEP + STL, or a pointer to the revision it reuses
+    production.md        assembly, flashing and test steps for a built unit
     notes.md             what changed, what is known-wrong, what to fix next
+  rev-b/
 ```
 
-One directory per revision, lettered. **Revisions are never deleted or edited
-after manufacture** — someone has that board in a wall, and they may need to
-rebuild firmware for it years from now.
+**Revision is the top-level key, not artefact type.** Everything here is
+revision-specific: an enclosure fits one board outline, a BOM matches one
+schematic, pick-and-place files match one layout. Grouping by type instead —
+`pcb/`, `enclosure/`, `bom/` — would scatter one physical product across four
+directories and invite the mismatch that ships a rev-b board in a rev-a case.
+
+Where an artefact genuinely does not change between revisions, the newer
+revision points at the older one in a line of `notes.md`. A pointer is cheaper
+than a copy and cannot drift.
+
+**Revisions are never deleted or edited after manufacture** — someone has that
+board in a wall, and they may need to rebuild firmware for it years from now.
 
 ## Revision conventions
 
 - Letters (`rev-a`, `rev-b`), tracked independently of firmware version numbers.
   See [docs/releasing.md](../docs/releasing.md#what-is-not-versioned-with-the-firmware).
-- Each revision has a matching board file in [`../boards/`](../boards/), kept for
-  as long as any unit exists.
+- Each revision has a matching board file in
+  [`firmware/boards/`](../firmware/README.md), kept for as long as any unit
+  exists.
 - Always export `schematic.pdf`. A reviewer without KiCad installed should still
   be able to check your wiring, and in ten years the PDF will open when the
   project file may not.
@@ -46,6 +60,6 @@ directory. Firmware calibration constants have their origin here.
   self-heating in copper is better than calibrating it away in YAML.
 - Keep the radar UART away from the switching regulator.
 - Respect the strapping-pin and USB-pin constraints in
-  [docs/hardware.md](../docs/hardware.md#pin-selection-rules). A pin assignment
+  [docs/parts-and-pins.md](../docs/parts-and-pins.md#pin-selection-rules). A pin assignment
   that boots on the bench but not from cold power-up is a board problem that
   looks like a firmware problem.
