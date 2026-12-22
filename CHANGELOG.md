@@ -8,6 +8,13 @@ what a user must change in Home Assistant before flashing.
 
 ## [Unreleased]
 
+### Changed — Sentinel Core
+
+- Adopted the [Sentinel Core architecture](docs/ARCHITECTURE.md). Design only;
+  the firmware is unchanged.
+- READMEs rewritten to describe the current state and what is left to do. The
+  pin and ID contract moved to `firmware/README.md`.
+
 ### Resolved
 
 - [ADR 0008](docs/adr/0008-peripherals-own-their-own-configuration.md) moved

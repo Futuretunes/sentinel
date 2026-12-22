@@ -5,7 +5,7 @@ contribution looks like: readable beats clever, and a change that a stranger can
 understand in two years beats one that is shorter today.
 
 Read [docs/principles.md](docs/principles.md) and then
-[docs/architecture.md](docs/architecture.md). Together they are the shortest path
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Together they are the shortest path
 to a PR that will be accepted, and most review comments are really "you have not
 read those yet".
 
@@ -16,7 +16,7 @@ read those yet".
 - [ ] `esphome compile` passes for one node per affected board
 - [ ] **No GPIO numbers outside `firmware/boards/`**
 - [ ] A new pin is added to the board files whose hardware actually has it, and
-      to the contract table in [docs/architecture.md](docs/architecture.md)
+      to the contract table in [firmware/README.md](firmware/README.md#pin-and-id-contract)
 - [ ] New entities *have* `device_class`, `state_class` and a unit — check the
       merged `esphome config` output rather than the source, since most ESPHome
       platforms supply them and restating them is noise
@@ -85,7 +85,7 @@ Ten maintained documents beat twenty that nobody trusts.
 
 **`firmware/packages/` grows only by whole responsibilities.** A package must
 pass both tests in
-[architecture.md](docs/architecture.md#how-big-is-a-package): something a node
+[firmware/README.md](firmware/README.md#packages): something a node
 can meaningfully not have, and a one-sentence responsibility with no "and".
 
 ## What will be pushed back on
@@ -97,7 +97,7 @@ Not because the ideas are bad, but because they conflict with recorded decisions
 - Arduino framework support ([ADR 0002](docs/adr/0002-esp-idf-framework-only.md))
 - New abstraction layers, profiles, generators ([ADR 0004](docs/adr/0004-three-layer-package-model.md), [ADR 0006](docs/adr/0006-no-role-profiles-layer.md))
 - Entity renames without a migration note ([ADR 0005](docs/adr/0005-semver-keyed-to-entity-ids.md))
-- Logic that belongs in a Home Assistant automation ([docs/architecture.md](docs/architecture.md#where-logic-belongs), [principle 7](docs/principles.md))
+- Logic that belongs in a Home Assistant automation ([principle 7](docs/principles.md))
 - Support for hardware not on the roadmap. Sentinel is a room node, not a
   framework. Forking for a different device is a reasonable thing to do.
 

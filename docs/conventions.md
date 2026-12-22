@@ -49,7 +49,7 @@ i2c_bus, uart_radar, led_status, buzzer_out, btn_action
 ```
 
 Any ID referenced from a *different* package must be listed in the reserved-ID
-table in [architecture.md](architecture.md). IDs used only inside one package
+table in [firmware/README.md](../firmware/README.md#pin-and-id-contract). IDs used only inside one package
 need no registration but still follow the naming rules.
 
 ### Entity names

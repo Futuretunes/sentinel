@@ -4,7 +4,7 @@
 # It currently uses the C3 development board because that is the only board that
 # exists. When the PCB ships, moving this node to it is a one-line change to the
 # `board:` include below — no package is touched. That is the board-independence
-# claim in docs/architecture.md, and this file is where it gets tested.
+# claim in firmware/README.md, and this file is where it gets tested.
 
 substitutions:
   node_name: sentinel-living-room

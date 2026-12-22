@@ -366,7 +366,7 @@ and none has a date.
 Two of these are blocked on physical fact rather than on preference: the
 ESP32-C3 SuperMini has no pins left for I²S or IR, and the chip family question
 is unresolved. See
-[HARDWARE_ABSTRACTION.md](HARDWARE_ABSTRACTION.md#hardware-reality-check).
+[HARDWARE_ABSTRACTION.md](HARDWARE_ABSTRACTION.md#8-hardware-reality-check).
 
 ---
 

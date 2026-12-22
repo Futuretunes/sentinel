@@ -1,7 +1,7 @@
 # ESP32-C3 SuperMini — development board.
 #
 # Pin table only. No buses, no sensors, no entities.
-# See docs/architecture.md for why, and docs/parts-and-pins.md for the traps.
+# See firmware/README.md for why, and docs/parts-and-pins.md for the traps.
 #
 # Pins avoided on this chip:
 #   GPIO2, GPIO8, GPIO9   strapping pins (GPIO9 is BOOT, and the board's button)

@@ -3,6 +3,15 @@
 Everything physical: PCB, enclosure, bill of materials, fabrication outputs and
 production notes. Nothing here is required to build or flash the firmware.
 
+**Status: nothing has been designed yet.** This file describes the intended
+layout. The only hardware in use is an off-the-shelf ESP32-C3 SuperMini with
+breakout modules; the parts list, wiring and pin traps are in
+[docs/parts-and-pins.md](../docs/parts-and-pins.md).
+
+Before starting a PCB, settle the chip family: see the
+[hardware reality check](../docs/HARDWARE_ABSTRACTION.md#8-hardware-reality-check).
+The C3 SuperMini has no spare pins for the deferred audio and IR hardware.
+
 ## Layout — revision first
 
 ```

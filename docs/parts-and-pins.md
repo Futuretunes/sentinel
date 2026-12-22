@@ -87,8 +87,8 @@ Traps:
 ### Adding a board
 
 1. Add `boards/<chip>_<name>.yaml` defining every substitution in the pin
-   contract ([architecture.md](architecture.md#the-pin-and-id-contract)) plus
-   the `i2c:` and `uart:` blocks.
+   contract ([firmware/README.md](../firmware/README.md#pin-and-id-contract))
+   for the hardware it carries. Buses live in `packages/buses.yaml`.
 2. Add a row to the table above with its traps.
 3. Add it to the compatibility matrix in [releasing.md](releasing.md).
 

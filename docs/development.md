@@ -69,10 +69,10 @@ board is still a board.
 
 ## Adding a sensor
 
-1. Read [architecture.md](architecture.md) if you have not. Check the sensor is
+1. Read [ARCHITECTURE.md](ARCHITECTURE.md) if you have not. Check the sensor is
    genuinely a separate package — the test is whether a node could have the rest
    of Sentinel without it.
-2. Add the pin(s) to the contract table in [architecture.md](architecture.md),
+2. Add the pin(s) to the contract table in [firmware/README.md](../firmware/README.md#pin-and-id-contract),
    and to the board files whose hardware carries them.
 3. Create `firmware/packages/<concern>.yaml`. Reference pins only via
    substitutions, buses only via `i2c_bus` / `uart_radar`.

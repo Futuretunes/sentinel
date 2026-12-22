@@ -2,7 +2,7 @@
 
 Nine sentences that decide arguments. Not style rules — those are in
 [conventions.md](conventions.md) — and not structure, which is in
-[architecture.md](architecture.md). These are the values the structure came
+[ARCHITECTURE.md](ARCHITECTURE.md). These are the values the structure came
 from, and the tie-breaker when a review stalls.
 
 Each one names what it rules out. A principle that forbids nothing is

@@ -1,6 +1,6 @@
 # Product roadmap and definition of done
 
-[architecture.md](architecture.md) explains how Sentinel is built.
+[ARCHITECTURE.md](ARCHITECTURE.md) explains how Sentinel is built.
 [principles.md](principles.md) explains why. This document answers a different
 question: **what ships, in what order, and how do we know a given milestone is
 actually finished** rather than merely started.
@@ -51,7 +51,7 @@ oversight: "baseline" means fully populated, and a half-populated node is a
 different product that has not been designed yet.
 
 The architecture already supports a node omitting any package
-([architecture.md](architecture.md#how-big-is-a-package) — "a package is a
+([firmware/README.md](../firmware/README.md#packages) — "a package is a
 thing a node can meaningfully not have"). That capability is real and will
 matter once Sentinel has more than one hardware configuration to choose
 between. It is **not exercised by v0.1**, because v0.1 has exactly one
@@ -77,7 +77,7 @@ variant is a future product decision, not a v0.1 feature — see
   in [ADR 0006](adr/0006-no-role-profiles-layer.md).
 - MQTT, external components, custom C++ — all rejected in
   [ADR 0001](adr/0001-yaml-only-no-external-components.md) and
-  [architecture.md](architecture.md), not specific to v0.1.
+  [ARCHITECTURE.md](ARCHITECTURE.md), not specific to v0.1.
 - A chosen license. Tracked separately in the [README](../README.md#license);
   it blocks v1.0, not the firmware DoD below.
 

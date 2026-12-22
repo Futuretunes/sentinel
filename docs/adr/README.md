@@ -4,6 +4,13 @@ An ADR records a decision that was expensive to make and would be expensive to
 reverse — so that in two years nobody has to reconstruct the reasoning, and
 nobody re-litigates it from scratch.
 
+> **Since the Sentinel Core redesign:** where an ADR contradicts
+> [ARCHITECTURE.md](../ARCHITECTURE.md), that document wins and the ADR is due
+> for supersession. This applies to 0001 and 0005. The
+> [open decisions](../ARCHITECTURE.md#open-decisions) have no ADR yet. Older
+> ADRs that link to `architecture.md` mean the previous document, kept in git at
+> commit `740f948`.
+
 ## When to write one
 
 Write an ADR when:
